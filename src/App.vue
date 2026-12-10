@@ -1,6 +1,26 @@
 <script setup lang="ts">
+import { onMounted, onUnmounted, ref } from 'vue'
+
 const githubUsername = 'landenenglish'
 const linkedInUrl = 'https://www.linkedin.com/in/landenenglish' // Update if different
+
+// Absolute cutoff shared by all visitors; refreshing does not restart it.
+const thanksExpiresAt = Date.parse('2026-12-12T01:10:17.061Z')
+const showThanks = ref(Date.now() < thanksExpiresAt)
+let expiryTimer: number | undefined
+
+onMounted(() => {
+  const remaining = thanksExpiresAt - Date.now()
+  if (remaining <= 0) {
+    showThanks.value = false
+  } else {
+    expiryTimer = window.setTimeout(() => {
+      showThanks.value = false
+    }, remaining)
+  }
+})
+
+onUnmounted(() => window.clearTimeout(expiryTimer))
 </script>
 
 <template>
@@ -14,7 +34,7 @@ const linkedInUrl = 'https://www.linkedin.com/in/landenenglish' // Update if dif
       <h1 class="name">Landen English</h1>
       
       <p class="tagline">
-        Software Engineer
+        {{ showThanks ? 'Thanks, Morgen, for reminding me to renew my domain!' : 'Software Engineer' }}
       </p>
       
       <div class="links">
